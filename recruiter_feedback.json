@@ -1,0 +1,15 @@
+{
+    "recruitment_query": "Aspiring Human Resources",
+    "total_candidates": 104,
+    "total_feedback_actions": 1,
+    "starred_candidate_ids": [
+        97
+    ],
+    "feedback_history": [
+        {
+            "feedback_step": 1,
+            "starred_candidate_id": 97,
+            "pairwise_loss": 0.40526166558265686
+        }
+    ]
+}

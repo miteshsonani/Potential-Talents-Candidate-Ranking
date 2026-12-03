@@ -1,0 +1,27 @@
+
+# Python version: 3.11.7
+
+# Data processing and numerical computation
+pandas==1.5.3
+numpy==1.24.4
+scipy==1.10.1
+
+# Natural language processing and machine learning
+scikit-learn==1.2.2
+gensim==4.3.0
+
+# RankNet and deep learning
+tensorflow==2.16.2
+keras==3.8.0
+
+# Data visualization
+matplotlib==3.8.0
+seaborn==0.12.2
+plotly==5.9.0
+
+# Excel data handling and results export
+openpyxl==3.0.10
+
+# Interactive notebook environment
+ipython==8.20.0
+jupyter==1.0.0

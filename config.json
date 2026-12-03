@@ -1,0 +1,43 @@
+
+{
+    "project_name": "Potential Talents Candidate Ranking",
+    "random_seed": 42,
+
+    "data": {
+        "input_file": "./data/potential-talents.xlsx",
+        "text_column": "job_title",
+        "id_column": "id",
+        "target_column": "fit"
+    },
+
+    "embedding": {
+        "model": "word2vec-google-news-300",
+        "dimension": 300,
+        "pooling": "mean",
+        "normalization": "l2",
+        "similarity": "cosine"
+    },
+
+    "ranknet": {
+        "hidden_layers": [64, 32],
+        "activation": "relu",
+        "dropout": 0.2,
+        "optimizer": "adam",
+        "learning_rate": 0.001,
+        "epochs_per_feedback": 15,
+        "loss": "pairwise_logistic"
+    },
+
+    "ranking": {
+        "top_n": 15,
+        "score_range": [0, 1],
+        "cumulative_feedback": true,
+        "tie_breaker": "id"
+    },
+
+    "output": {
+        "ranking_results": "Candidate_Ranking_and_Feedback_Results.xlsx",
+        "feedback_history": "recruiter_feedback.json",
+        "trained_model": "models/ranknet_model.keras"
+    }
+}
