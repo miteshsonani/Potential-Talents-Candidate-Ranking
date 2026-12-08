@@ -109,12 +109,15 @@ To reduce bias, the current model excludes geography and connection count from s
 The following layout describes the current root-level implementation and report locations, before the planned repository restructuring.
 
 ```text
-Task3/
-├── EDA.ipynb
-├── PotentialTalentsCandidate.ipynb
+
+CandidateRanking/
+├── notebooks/
+│   ├── EDA.ipynb
+│   └── PotentialTalentsCandidate.ipynb
 ├── ranking_pipeline.py
 ├── config.json
-├── requirements.txt
+├── setup/
+│   └── requirements.txt
 ├── reports/
 │   ├── figures/
 │   │   └── Potential_Talents_Visual_Analysis.pdf
@@ -122,6 +125,7 @@ Task3/
 │       └── Potential_Talents_Summary_Report.pdf
 ├── README.md
 └── .gitignore
+
 ```
 
 Local-only files include the input workbook, generated ranking workbook, recruiter feedback JSON (if export is enabled), and any trained model artifacts. These must not be committed. Notebook outputs must also be cleared or anonymized before public publication.
