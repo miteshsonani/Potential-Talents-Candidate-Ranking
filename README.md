@@ -1,3 +1,4 @@
+
 # Potential Talents | Adaptive Candidate Ranking
 
 **Natural Language Processing · Transfer Learning · Learning to Rank · Human-in-the-Loop Feedback**
@@ -34,6 +35,8 @@ The original dataset and candidate-level exports are intentionally excluded from
 
 ## Methodology
 
+The final methodology combines pretrained Word2Vec embeddings, cosine similarity and RankNet to establish a semantic and feedback-driven candidate ranking workflow.
+
 ```mermaid
 flowchart TD
     A[Candidate job titles] --> B[Text preprocessing]
@@ -49,17 +52,35 @@ flowchart TD
     I --> J[Ranking history and Excel export]
 ```
 
-### Text representation and model selection
+### Text preprocessing
 
-Titles are lowercased, standalone HR is expanded to human resources, punctuation is removed and whitespace is normalized. Three representations were compared using the queries `Aspiring Human Resources` and `Seeking Human Resources`, with equal query weights.
+Candidate job titles and recruitment queries are standardized through lowercase conversion, expansion of standalone HR to human resources, punctuation removal and whitespace normalization.
 
-| Representation | Dimensions | Mean cosine similarity | Maximum cosine similarity |
-|---|---:|---:|---:|
-| TF-IDF | 466 | 0.1509 | 0.4727 |
-| Word2Vec | 300 | 0.5275 | 0.8511 |
-| GloVe | 100 | 0.7446 | 0.9356 |
+This ensures consistent text representation before generating semantic embeddings.
 
-Word2Vec (`word2vec-google-news-300`) was selected as the semantic backbone. Pretrained vectors are reused through mean pooling and L2 normalization, without fine-tuning the embeddings. Raw cosine scores across representations are not directly comparable measures of ranking accuracy. The notebook also explores Rocchio feedback with TF-IDF before introducing RankNet.
+### Word2Vec and transfer learning
+
+The final pipeline uses the pretrained `word2vec-google-news-300` model as its semantic backbone. Candidate job titles and recruitment queries are represented using pretrained word embeddings, enabling semantic matching beyond exact keyword overlap.
+
+| Component | Configuration |
+|---|---|
+| Embedding model | Word2Vec Google News |
+| Embedding dimensions | 300 |
+| Vector aggregation | Mean pooling |
+| Normalization | L2 normalization |
+| Transfer learning | Pretrained feature extraction |
+| Embedding fine-tuning | None |
+| Similarity measure | Cosine similarity |
+
+Pretrained vectors are reused without fine-tuning, allowing the system to leverage existing semantic knowledge despite the limited size of the candidate dataset.
+
+### Cosine similarity and initial ranking
+
+Cosine similarity measures the semantic relevance between candidate job title embeddings and the recruitment query embedding.
+
+Candidates are initially ranked in descending order of similarity, providing a query-specific baseline ranking before recruiter feedback is introduced.
+
+The approach supports dynamic recruitment queries without requiring changes to the underlying ranking implementation.
 
 ### Feedback-driven RankNet
 
@@ -76,9 +97,15 @@ The final pipeline combines 300 embedding features with one query-similarity fea
 | Interactive training | 15 epochs per feedback action |
 | Random seed | 42 |
 
-For each starred candidate, the model constructs preference pairs against unstarred candidates. Training minimizes `softplus(score_unstarred - score_starred)`. With 104 candidates, one star produces 103 pairs and two stars produce 204 pairs. Model weights are updated cumulatively within a query session. Duplicate stars are ignored; a new query starts a new session.
+For each starred candidate, the model constructs preference pairs against unstarred candidates. Training minimizes `softplus(score_unstarred - score_starred)`.
 
-The sigmoid-transformed RankNet output is used as the bounded `fit` score. Equal scores are ordered by candidate ID. The score is **not a calibrated probability of suitability** because ground-truth labels are unavailable.
+With 104 candidates, one star produces 103 pairs and two stars produce 204 pairs. Model weights are updated cumulatively within a query session. Duplicate stars are ignored; a new query starts a new session.
+
+### Fitness score and updated ranking
+
+The sigmoid-transformed RankNet output is used as the bounded `fit` score between 0 and 1. Candidates are ranked according to their updated scores, with equal scores ordered by candidate ID.
+
+The score is **not a calibrated probability of suitability** because ground-truth labels are unavailable.
 
 ## Experimental results
 
@@ -106,11 +133,10 @@ To reduce bias, the current model excludes geography and connection count from s
 
 ## Repository organization
 
-The following layout describes the current root-level implementation and report locations, before the planned repository restructuring.
+The repository separates exploratory analysis, model development, pipeline implementation, environment configuration and project documentation.
 
 ```text
-
-CandidateRanking/
+Potential-Talents-Candidate-Ranking/
 ├── notebooks/
 │   ├── EDA.ipynb
 │   └── PotentialTalentsCandidate.ipynb
@@ -125,7 +151,6 @@ CandidateRanking/
 │       └── Potential_Talents_Summary_Report.pdf
 ├── README.md
 └── .gitignore
-
 ```
 
 Local-only files include the input workbook, generated ranking workbook, recruiter feedback JSON (if export is enabled), and any trained model artifacts. These must not be committed. Notebook outputs must also be cleared or anonymized before public publication.
@@ -137,10 +162,10 @@ Use Python 3.11.7, the environment recorded during development. From the project
 ```bash
 python -m venv .venv
 source .venv/bin/activate
-python -m pip install -r requirements.txt
+python -m pip install -r setup/requirements.txt
 ```
 
-On Windows, activate with `.venv\\Scripts\\activate` instead. The dependency versions reflect the development environment; installation in a fresh environment has not been independently verified.
+On Windows, activate with `.venv\Scripts\activate` instead. The dependency versions reflect the development environment; installation in a fresh environment has not been independently verified.
 
 1. Place an authorized Excel dataset in the local project directory.
 2. Set `data.input_file` in `config.json` to its correct path relative to the script directory.
@@ -152,7 +177,12 @@ python ranking_pipeline.py
 
 Enter a recruitment query, review the initial ranking, enter valid candidate IDs one at a time, and type `done` to finish. The pretrained Word2Vec model may require a large first-time download (approximately 1.6 GB). Existing local ranking exports may be overwritten.
 
-The notebook workflow provides exploratory analysis, representation comparisons, feedback experiments and cutoff evaluation. The standalone script focuses on the final interactive ranking workflow.
+The notebook workflow provides exploratory analysis, model development, feedback experiments and cutoff evaluation. The standalone script focuses on the final interactive ranking workflow.
+
+### Jupyter notebooks
+
+- [Exploratory Data Analysis](notebooks/EDA.ipynb) — candidate dataset exploration and text analysis.
+- [Candidate Ranking and Modeling](notebooks/PotentialTalentsCandidate.ipynb) — semantic ranking, RankNet development, recruiter feedback and shortlisting evaluation.
 
 ## Generated outputs
 
@@ -184,4 +214,6 @@ Feedback JSON export is an optional local extension. It is not required for the 
 
 ## Conclusion
 
-This project establishes an end-to-end, feedback-aware candidate ranking workflow that combines semantic search with cumulative pairwise learning. It demonstrates how recruiter preferences can dynamically reshape a candidate shortlist while preserving transparency about the limitations of unlabeled, title-based ranking.
+This project establishes an end-to-end, feedback-aware candidate ranking workflow that combines semantic search with cumulative pairwise learning.
+
+By integrating pretrained Word2Vec embeddings, cosine similarity and RankNet, the system demonstrates how recruiter preferences can dynamically reshape a candidate shortlist while preserving transparency about the limitations of unlabeled, title-based ranking.
